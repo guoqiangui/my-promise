@@ -573,3 +573,26 @@ test("43", () => {
     (reason) => expect.unreachable(),
   );
 });
+
+test("基本数据类型是否应该读取then", () => {
+  const descriptor = Reflect.getOwnPropertyDescriptor(Number.prototype, "then");
+  try {
+    Reflect.defineProperty(Number.prototype, "then", {
+      configurable: true,
+      writable: true,
+      value(resolve) {
+        resolve(999);
+      },
+    });
+
+    return new MyPromise((resolve) => resolve(1)).then((value) => {
+      expect(value).toBe(1);
+    });
+  } finally {
+    if (descriptor) {
+      Reflect.defineProperty(Number.prototype, "then", descriptor);
+    } else {
+      Reflect.deleteProperty(Number.prototype, "then");
+    }
+  }
+});

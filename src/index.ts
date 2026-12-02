@@ -19,8 +19,12 @@ export class MyPromise {
 
       let called = false;
       try {
-        let then = value?.then;
-        if (typeof then === "function") {
+        let then;
+        if (
+          (typeof value === "object" || typeof value === "function") &&
+          (then = value?.then) &&
+          typeof then === "function"
+        ) {
           then = then.bind(value);
 
           queueMicrotask(() => {
